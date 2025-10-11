@@ -1,16 +1,16 @@
 [tool.poetry]
-name = "python-project-template"
+name = "struct-rl"
 version = "0.0.1"
 description = "A template for python-based research project"
-authors = ["Haofei Yu <yuhaofei44@gmail.com>"]
-license = "Apache 2.0 License"
+authors = ["Fenghai Li <maxmeetsli@gmail.com>"]
+license = "MIT License"
 readme = "README.md"
 packages = [
-    { include = "src" }
+    { include = "struct_rl", from = "src" }
 ]
 
 [tool.poetry.dependencies]
-python = ">=3.9, <3.12"
+python = ">=3.10, <3.12"
 mypy = "^1.8.0"
 beartype = "^0.17.1"
 pydantic = "^2.8.2"
@@ -50,14 +50,14 @@ disallow_incomplete_defs = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = "test_*.py"
-addopts = "-v --cov=python_project_template --cov-report=term-missing"
+addopts = "-v --cov=struct_rl --cov-report=term-missing"
 markers = [
     "slow: marks tests as slow",
     "integration: marks tests as integration tests",
 ]
 
 [tool.coverage.run]
-source = ["python_project_template"]
+source = ["struct_rl"]
 omit = ["tests/*", "**/__init__.py"]
 
 [tool.coverage.report]
@@ -111,7 +111,7 @@ tag_format = "v$version"
 bump_message = "bump: version $current_version → $new_version"
 version_files = [
     "pyproject.toml:version",
-    "python_project_template/__init__.py:__version__"
+    "src/struct_rl/__init__.py:__version__"
 ]
 
 [[tool.poetry.source]]
