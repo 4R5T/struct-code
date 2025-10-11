@@ -1,0 +1,7 @@
+languages:
+  - python
+edge_types:
+  - call
+  - import
+  - inherit
+k_hop: 2
