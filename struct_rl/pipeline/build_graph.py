@@ -6,7 +6,7 @@ from pathlib import Path
 
 from ..graph.builder import GraphBuilder
 from ..graph.parser import RepoParser
-from ..graph.repo_loader import RepoLoader
+from ..graph.loader import RepoLoader
 
 
 def build_graph(repo_root: Path) -> None:

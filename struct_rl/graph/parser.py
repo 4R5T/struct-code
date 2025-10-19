@@ -1,36 +1,27 @@
-"""Parsing utilities producing an intermediate representation for graph building."""
+"""Parsing interface producing structures for graph building."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from pathlib import Path
-from typing import Iterable
+from typing import Iterable, Mapping, Sequence
 
-from .repo_loader import RepoFile
-
-
-@dataclass(frozen=True)
-class Symbol:
-    """A discovered symbol with optional relationships recorded for graph assembly."""
-
-    name: str
-    kind: str
-    location: Path
-
-
-@dataclass(frozen=True)
-class ParsedFile:
-    """Parsed output containing symbols and dependency edges for one file."""
-
-    file: RepoFile
-    symbols: tuple[Symbol, ...]
-    edges: tuple[tuple[str, str], ...]
+FileRecord = Mapping[str, object]
+Snapshot = Mapping[str, object]
+ParsedModule = Mapping[str, object]
+ParseOutput = Mapping[str, object]
 
 
 class RepoParser:
-    """Parse repository files into IR that feeds the heterogeneous graph builder."""
+    """Turn repo files into a lightweight intermediate representation."""
 
-    def parse(self, files: Iterable[RepoFile]) -> tuple[ParsedFile, ...]:
-        """Parse each file into an intermediate representation."""
+    def __init__(self, languages: Sequence[str] | None = None) -> None:
+        self._languages = tuple(languages or ())
 
-        raise NotImplementedError("RepoParser.parse is pending implementation")
+    def run(self, snapshot: Snapshot) -> ParseOutput:
+        """Parse the full snapshot and return modules + issues."""
+
+        raise NotImplementedError("RepoParser.run is pending implementation")
+
+    def parse_files(self, files: Iterable[FileRecord]) -> tuple[ParsedModule, ...]:
+        """Parse a subset of files (used for incremental updates)."""
+
+        raise NotImplementedError("RepoParser.parse_files is pending implementation")
