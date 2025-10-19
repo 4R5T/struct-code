@@ -2,16 +2,19 @@
 
 from __future__ import annotations
 
-from typing import Iterable
+from typing import Iterable, Mapping, Sequence
 
-from .builder import RepoGraph
-from .parser import ParsedFile
+GraphData = Mapping[str, object]
+ParsedModule = Mapping[str, object]
 
 
 class GraphUpdater:
-    """Apply incremental updates to a cached repository graph."""
+    """Apply deltas to an existing graph."""
 
-    def update(self, graph: RepoGraph, parsed_delta: Iterable[ParsedFile]) -> RepoGraph:
-        """Return a new graph reflecting the applied delta."""
+    def __init__(self) -> None:
+        pass
 
-        raise NotImplementedError("GraphUpdater.update is pending implementation")
+    def run(self, graph: GraphData, added: Sequence[ParsedModule], updated: Sequence[ParsedModule], removed: Iterable[str]) -> GraphData:
+        """Return a new graph that includes added/updated modules and drops removed paths."""
+
+        raise NotImplementedError("GraphUpdater.run is pending implementation")

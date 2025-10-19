@@ -2,42 +2,31 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Iterable
+from typing import Iterable, Mapping, Sequence
 
-from .parser import ParsedFile
-
-
-@dataclass(frozen=True)
-class GraphNode:
-    """A node in the heterogeneous repository graph."""
-
-    identifier: str
-    node_type: str
-    features: dict[str, float]
-
-
-@dataclass(frozen=True)
-class GraphEdge:
-    """A directional edge between two graph nodes."""
-
-    src: str
-    dst: str
-    relation: str
-
-
-@dataclass(frozen=True)
-class RepoGraph:
-    """Complete graph structure ready for downstream encoding."""
-
-    nodes: tuple[GraphNode, ...]
-    edges: tuple[GraphEdge, ...]
+ParsedModule = Mapping[str, object]
+ParseOutput = Mapping[str, object]
+GraphData = Mapping[str, object]
+GraphDelta = Mapping[str, object]
 
 
 class GraphBuilder:
-    """Turn parsed files into a heterogeneous graph with structural statistics."""
+    """Assemble graph-friendly structures from parsed modules."""
 
-    def build(self, parsed_files: Iterable[ParsedFile]) -> RepoGraph:
-        """Generate the repository graph from the parsed files."""
+    def __init__(self, relation_whitelist: Sequence[str] | None = None) -> None:
+        self._relation_whitelist = tuple(relation_whitelist or ())
 
-        raise NotImplementedError("GraphBuilder.build is pending implementation")
+    def run(self, parse_output: ParseOutput) -> GraphData:
+        """Turn the full parse output into nodes, edges, and metadata."""
+
+        raise NotImplementedError("GraphBuilder.run is pending implementation")
+
+    def build_from_modules(self, modules: Iterable[ParsedModule]) -> GraphData:
+        """Construct a graph from a subset of parsed modules."""
+
+        raise NotImplementedError("GraphBuilder.build_from_modules is pending implementation")
+
+    def apply_delta(self, graph: GraphData, delta: GraphDelta) -> GraphData:
+        """Patch an existing graph using a delta structure."""
+
+        raise NotImplementedError("GraphBuilder.apply_delta is pending implementation")
