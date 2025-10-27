@@ -6,7 +6,7 @@ authors = ["Fenghai Li <maxmeetsli@gmail.com>"]
 license = "MIT License"
 readme = "README.md"
 packages = [
-    { include = "struct_rl", from = "src" }
+    { include = "struct_rl" }
 ]
 
 [tool.poetry.dependencies]
