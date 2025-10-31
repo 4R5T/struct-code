@@ -51,20 +51,140 @@ def test_nonexistent_directory() -> None:
     with pytest.raises(ValueError, match="is not a directory"):
         list(loader.iter_files(Path("data/nonexistent_repo")))
         
-# @pytest.mark.parametrize("repo_path, expected_files", [
-#     (Path("data/test_repo_with_hidden"), {"visible.py"}),
-# ])
-# def test_hidden_files_and_directories(repo_path, expected_files) -> None:
-#     loader = RepoLoader()
-#     files = list(loader.iter_files(repo_path))
-#     rels = {f.relpath.as_posix() for f in files}
-#     assert rels == expected_files
+@pytest.mark.parametrize("repo_path, expected_files", [
+    (Path("data/test_repo_with_hidden"), {"visible.py"}),
+])
+def test_hidden_files_and_directories(repo_path, expected_files) -> None:
+    loader = RepoLoader()
+    files = list(loader.iter_files(repo_path))
+    rels = {f.relpath.as_posix() for f in files}
+    assert rels == expected_files
         
-# @pytest.mark.parametrize("repo_path, max_file_bytes, expected_files", [
-#     (Path("data/test_repo1"), 10, {"a.py"}),  # Only small files
+@pytest.mark.parametrize("repo_path, max_file_bytes, expected_files", [
+    (Path("data/test_repo1"), 15, {"notes.md","a.py","pkg/c.py"}),  # Only small files
+])
+def test_max_file_size(repo_path, max_file_bytes, expected_files) -> None:
+    loader = RepoLoader(max_file_bytes=max_file_bytes)
+    files = list(loader.iter_files(repo_path))
+    rels = {f.relpath.as_posix() for f in files}
+    assert rels == expected_files
+
+@pytest.mark.parametrize("repo_path, expected_langs", [
+    (Path("data/test_repo_with_unsupported"), {
+        "unknown.txt": None,
+        "file.log": None,
+        "file.csv": None,
+    }),
+])
+def test_unsupported_file_extensions(repo_path, expected_langs) -> None:
+    loader = RepoLoader()
+    files = list(loader.iter_files(repo_path))
+    langs = {f.relpath.as_posix(): f.lang for f in files}
+    for relpath, lang in expected_langs.items():
+        assert langs.get(relpath) == lang, f"Expected '{relpath}' to have lang={lang}, but got {langs.get(relpath)}"
+
+# def test_permission_issues() -> None:
+#     loader = RepoLoader()
+#     with pytest.raises(PermissionError):
+#         list(loader.iter_files(Path("data/repo_with_permission_issues")))
+
+@pytest.mark.parametrize("repo_path", [Path("data/test_repo1"), Path("/Users/maver/Desktop/Coding Projects/AI/struct-rl/data/test_repo1")])
+def test_relative_and_absolute_paths(repo_path) -> None:
+    loader = RepoLoader()
+    files = list(loader.iter_files(repo_path))
+    assert len(files) > 0, "Expected files to be found"
+
+@pytest.mark.parametrize("repo_path, expected_files", [
+    (Path("data/test_repo1"), {"a.py", "b.ts", "pkg/c.py", "notes.md"}),
+])
+def test_empty_include_patterns(repo_path, expected_files) -> None:
+    loader = RepoLoader(include_globs=[])
+    files = list(loader.iter_files(repo_path))
+    rels = {f.relpath.as_posix() for f in files}
+    assert rels == expected_files
+
+@pytest.mark.parametrize("repo_path, expected_files", [
+    (
+        Path("data/test_repo_nested"),
+        {
+            "nested/deep/file.py",
+            "nested/deep/file2.ts",
+            "nested/deep/level1/file3.py",
+            "nested/deep/level1/level2/file4.ts",
+            "nested/deep/level1/level2/level3/file5.py",
+        },
+    ),
+])
+def test_deeply_nested_directories(repo_path, expected_files) -> None:
+    loader = RepoLoader(include_globs=["**/*.py", "**/*.ts"])
+    files = list(loader.iter_files(repo_path))
+    rels = {f.relpath.as_posix() for f in files}
+    assert rels == expected_files, f"Expected {expected_files}, but got {rels}"
+
+@pytest.mark.parametrize("repo_path, expected_files", [
+    (Path("data/test_repo_special_chars"), {"file[0].py", "file@2.ts"}),
+])
+def test_files_with_special_characters(repo_path, expected_files) -> None:
+    loader = RepoLoader(include_globs=["**/*.py", "**/*.ts"])
+    files = list(loader.iter_files(repo_path))
+    rels = {f.relpath.as_posix() for f in files}
+    assert rels == expected_files
+
+@pytest.mark.parametrize("repo_path, expected_files", [
+    (Path("data/test_repo_non_ascii"), {"文件.py", "archivo.ts"}),
+])
+def test_files_with_non_ascii_characters(repo_path, expected_files) -> None:
+    loader = RepoLoader(include_globs=["**/*.py", "**/*.ts"])
+    files = list(loader.iter_files(repo_path))
+    rels = {f.relpath.as_posix() for f in files}
+    assert rels == expected_files
+    
+# @pytest.mark.parametrize("repo_path, expected_files", [
+#     (Path("data/test_repo_case_sensitive"), {"file.PY", "file.ts"}),
 # ])
-# def test_max_file_size(repo_path, max_file_bytes, expected_files) -> None:
-#     loader = RepoLoader(max_file_bytes=max_file_bytes)
+# def test_case_sensitivity(repo_path, expected_files) -> None:
+#     loader = RepoLoader(include_globs=["**/*.py", "**/*.ts"])
 #     files = list(loader.iter_files(repo_path))
 #     rels = {f.relpath.as_posix() for f in files}
 #     assert rels == expected_files
+
+# TODO have to manually verify all files are present in test
+# @pytest.mark.parametrize("repo_path, expected_files", [
+#     (
+#         Path("data/tiny-scientist-main"),
+#         {
+#             "tiny_scientist/__init__.py",
+#             "tiny_scientist/budget_checker.py",
+#             "tiny_scientist/coder.py",
+#             "tiny_scientist/configs.py",
+#             "tiny_scientist/data.py",
+#             "tiny_scientist/reviewer.py",
+#             "tiny_scientist/safety_checker.py",
+#             "tiny_scientist/scientist.py",
+#             "tiny_scientist/thinker.py",
+#             "tiny_scientist/tool.py",
+#             "tiny_scientist/writer.py",
+#             "tiny_scientist/mcp/__init__.py",
+#             "tiny_scientist/mcp/code_search_server.py",
+#             "tiny_scientist/mcp/docker_runner_server.py",
+#             "tiny_scientist/mcp/drawer_server.py",
+#             "tiny_scientist/mcp/paper_search_server.py",
+#             "examples/code.py",
+#             "examples/demo.py",
+#             "examples/draw.py",
+#             "examples/hf_auto_eval.py",
+#             "examples/latex_compile.py",
+#             "examples/review.py",
+#             "examples/search_code.py",
+#             "examples/search_paper.py",
+#             "examples/think.py",
+#             "examples/write.py",
+#             "tests/test_scientist.py",
+#         },
+#     ),
+# ])
+# def test_python_files(repo_path, expected_files) -> None:
+#     loader = RepoLoader(include_globs=["**/*.py"], exclude_globs=["**/.git/**"])
+#     files = list(loader.iter_files(repo_path))
+#     rels = {f.relpath.as_posix() for f in files}
+#     assert rels == expected_files, f"Expected {expected_files}, but got {rels}"

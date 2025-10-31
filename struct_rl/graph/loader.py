@@ -227,6 +227,10 @@ class RepoLoader:
                 continue
 
             rel = p.relative_to(root)
+
+            # Exclude hidden files and directories
+            if any(part.startswith(".") for part in rel.parts):
+                continue
             
             # Exclude patterns
             if self._matches_any(rel, self._exclude_globs):
@@ -247,12 +251,6 @@ class RepoLoader:
                 if size_val > self._max_file_bytes:
                     continue
                 size = size_val
-            else:
-                # cheap to read; include for convenience
-                try:
-                    size = p.stat().st_size
-                except OSError:
-                    size = None
 
             yield FileRecord(
                 path=p,
