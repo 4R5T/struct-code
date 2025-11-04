@@ -263,14 +263,18 @@ __all__ = ["FileRecord", "Snapshot", "RepoLoader"]
 
 def main() -> None:
     # USE FOR DEBUG
-    repo_path = Path("data/tiny_scientist")
+    repo_path = Path("data/tiny-scientist-main")
     loader = RepoLoader(include_globs=["**/*.py"], exclude_globs=["**/.git/**"])
 
     files = list(loader.iter_files(repo_path))
+    snapshot = loader.run(repo_path)
+    snapshot_json = snapshot.to_json()
 
     print("\nAs JSON:")
     for file in files:
         print(file.to_json())
+        
+    print(f'{snapshot_json}')
 
 if __name__ == "__main__":
     main()
