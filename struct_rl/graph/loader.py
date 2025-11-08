@@ -21,13 +21,12 @@ Assumptions / Invariants
 - Traversal order is **not guaranteed**; tests should compare **sets**.
 """
 from __future__ import annotations
+
+import fnmatch
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-import fnmatch
-from typing import Iterable, Iterator, Sequence
 
-FileRecordType = dict[str, object]
-SnapshotType = dict[str, object]
 
 @dataclass(frozen=True, slots=True)
 class FileRecord:
@@ -48,7 +47,7 @@ class FileRecord:
     relpath: Path
     size: int | None = None
     lang: str | None = None
-    
+
     def to_json(self) -> dict:
         # Handy if you serialize
         data = {"path": str(self.path), "relpath": str(self.relpath)}
@@ -133,12 +132,12 @@ class RepoLoader:
         self._include_globs = tuple(include_globs or ())
         self._exclude_globs = tuple(exclude_globs or ("**/.git/**",))
         self._max_file_bytes = max_file_bytes
-    
+
     @staticmethod
     def _validate_root(root: Path) -> None:
         if not root.exists() or not root.is_dir():
             raise ValueError(f"{root} is not a directory")
-          
+
     @staticmethod
     def _matches_any(rel: Path, patterns: Sequence[str]) -> bool:
         """Match glob patterns against a *relative* path (POSIX style).
@@ -164,10 +163,10 @@ class RepoLoader:
                     matched_any = True
                     return True
         return matched_any
-      
+
     def _guess_lang(self, p: Path) -> str | None:
       return self._EXT_LANG.get(p.suffix.lower())
-    
+
     def run(self, root: Path) -> Snapshot:
         """Return a snapshot with ``root`` and ``files`` entries.
 
@@ -231,7 +230,7 @@ class RepoLoader:
             # Exclude hidden files and directories
             if any(part.startswith(".") for part in rel.parts):
                 continue
-            
+
             # Exclude patterns
             if self._matches_any(rel, self._exclude_globs):
                 continue
@@ -273,7 +272,7 @@ def main() -> None:
     print("\nAs JSON:")
     for file in files:
         print(file.to_json())
-        
+
     print(f'{snapshot_json}')
 
 if __name__ == "__main__":
