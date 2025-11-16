@@ -1,8 +1,9 @@
 """Graph pipeline interfaces."""
 
 from .builder import GraphBuilder
-from .parser import RepoParser
+from .graph import RepoGraph
 from .loader import RepoLoader
-from .update import GraphUpdater
+from .parser import RepoParser
+from .updater import GraphUpdater
 
-__all__ = ["RepoLoader", "RepoParser", "GraphBuilder", "GraphUpdater"]
+__all__ = ["RepoGraph", "RepoLoader", "RepoParser", "GraphBuilder", "GraphUpdater"]
