@@ -19,7 +19,7 @@ class ASTNode:
     name: str
     start_line: int
     end_line: int
-    attributes: dict = None
+    attributes: dict | None = None
 
     def __post_init__(self):
         if self.attributes is None:
@@ -72,7 +72,7 @@ class ParseOutput:
     """Complete parse result."""
 
     modules: tuple[ParsedModule, ...]
-    parse_issues: dict[str, str] = None
+    parse_issues: dict[str, str] | None = None
 
     def __post_init__(self):
         if self.parse_issues is None:

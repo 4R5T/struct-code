@@ -41,6 +41,7 @@ class OpenAIBackend:
 
     def generate(self, prompts: Iterable[str], *, temperature: float = 0.0, top_p: float = 1.0) -> list[str]:
         self._ensure_client()
+        assert self._client is not None  # narrows type for the type checker
         outputs: list[str] = []
         for prompt in prompts:
             resp = self._client.chat.completions.create(
@@ -49,7 +50,8 @@ class OpenAIBackend:
                 temperature=temperature,
                 top_p=top_p,
             )
-            outputs.append(resp.choices[0].message.content)  # type: ignore[index]
+            content = getattr(resp.choices[0].message, "content", "") or ""
+            outputs.append(content)
         return outputs
 
 

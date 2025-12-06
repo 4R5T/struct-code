@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 
 from struct_rl.graph import RepoGraph, format_subgraph_text
@@ -98,6 +99,12 @@ def main() -> None:
     # Remote API auth/model selection
     parser.add_argument("--api-key", type=str, help="API key for remote provider (env OPENAI_API_KEY fallback)")
     parser.add_argument("--remote-model", type=str, default="gpt-4o-mini", help="Remote model name (e.g., gpt-4o-mini)")
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=Path("results/model_eval_output.json"),
+        help="Path to save JSON output (prompt model response)",
+    )
     args = parser.parse_args()
 
     # Build graph from Git repository
@@ -129,10 +136,32 @@ def main() -> None:
         backend = OpenAIBackend(api_key=args.api_key, model_name=args.remote_model)
         caller = RemoteLLMCaller(backend, temperature=args.temperature, top_p=args.top_p)
 
-    print(f"\n=== Prompt ({len(prompt.splitlines())} lines) ===\n{prompt}\n")
+    # print(f"\n=== Prompt ({len(prompt.splitlines())} lines) ===\n{prompt}\n")
     output = caller.generate(prompt, max_new_tokens=args.max_new_tokens)
     print("=== Model output ===")
     print(output)
+    
+    # Write human-readable TXT summary (avoid saving full prompt)
+    txt_path = args.output.with_suffix(".txt")
+    txt_path.parent.mkdir(parents=True, exist_ok=True)
+
+    preview = prompt[:500].rstrip()  # short preview instead of whole prompt
+    if len(prompt) > 500:
+        preview += "\n\n[truncated prompt preview; full prompt omitted]\n"
+
+    with txt_path.open("w", encoding="utf-8") as fh:
+        fh.write(f"Repository: {REPO_URL}\n")
+        fh.write(f"Root ID: {root_id}\n")
+        fh.write(f"Model type: {args.model_type}\n")
+        fh.write(f"Model: {args.remote_model if args.model_type == 'remote' else args.local_model_path}\n")
+        fh.write(f"Query: {args.query}\n")
+        fh.write(f"Prompt lines: {len(prompt.splitlines())}\n")
+        fh.write("\n--- Prompt preview (first 500 chars) ---\n")
+        fh.write(preview + "\n")
+        fh.write("\n--- Model output ---\n")
+        fh.write(output + "\n")
+
+    print(f"Saved human-readable results to: {txt_path}")
 
 
 if __name__ == "__main__":
