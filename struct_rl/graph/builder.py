@@ -194,6 +194,7 @@ class GraphBuilder:
         """Add function, class, and statement nodes to the graph."""
         for module in modules:
             for ast_node in module.nodes:
+                attrs = ast_node.attributes or {}
                 graph_node = GraphNode(
                     node_id=ast_node.node_id,
                     node_type=ast_node.node_type,
@@ -201,7 +202,7 @@ class GraphBuilder:
                     attributes={
                         "start_line": ast_node.start_line,
                         "end_line": ast_node.end_line,
-                        **ast_node.attributes,
+                        **attrs,
                     },
                 )
                 if ast_node.node_type in graph.nodes:
