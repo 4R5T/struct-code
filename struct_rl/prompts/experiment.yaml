@@ -1,0 +1,66 @@
+
+generation_simple: |
+  You are an expert Python developer.
+  Your task is to implement a missing function `{name_B}` based on its context.
+  
+  It is called by function `{name_A}`:
+  ```python
+  {code_A}
+  ```
+  
+  And it calls function `{name_C}`:
+  ```python
+  {code_C}
+  ```
+  
+  Please implement `{name_B}`. 
+  Ensure it handles the inputs from A and matches the expected usage of C.
+  Return only the Python code for `{name_B}`. Wrap it in ```python``` block.
+
+generation_augmented: |
+  You are an expert Python developer.
+  Your task is to implement a missing function `{name_B}` based on its context and a similar example.
+  
+  Here is a similar usage pattern found in the codebase:
+  
+  Example Caller ({name_A_prime}):
+  ```python
+  {code_A_prime}
+  ```
+  
+  Example Implementation ({name_B_prime}):
+  ```python
+  {code_B_prime}
+  ```
+  
+  Example Callee ({name_C_prime}):
+  ```python
+  {code_C_prime}
+  ```
+
+  Example Graph Context:
+  ```text
+  {graph_B_prime}
+  ```
+  
+  ---
+  
+  Now, implement `{name_B}` for the target context:
+  
+  Target Caller ({name_A}):
+  ```python
+  {code_A}
+  ```
+  
+  Target Callee ({name_C}):
+  ```python
+  {code_C}
+  ```
+
+  Target Graph Context:
+  ```text
+  {graph_B}
+  ```
+  
+  Please implement `{name_B}`.
+  Return only the Python code for `{name_B}`. Wrap it in ```python``` block.

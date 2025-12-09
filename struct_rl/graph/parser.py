@@ -3,9 +3,8 @@
 from __future__ import annotations
 
 import ast
+from collections.abc import Sequence
 from dataclasses import dataclass
-from pathlib import Path
-from typing import Sequence
 
 from struct_rl.graph.loader import FileRecord, Snapshot
 
@@ -54,6 +53,16 @@ class Inheritance:
 
 
 @dataclass(frozen=True)
+class DataFlow:
+    """Variable usage (Load/Store)."""
+
+    scope_id: str
+    variable_name: str
+    ctx_type: str  # "Load", "Store", "Del"
+    line_no: int
+
+
+@dataclass(frozen=True)
 class ParsedModule:
     """Parsed module with AST structures."""
 
@@ -64,6 +73,7 @@ class ParsedModule:
     imports: tuple[Import, ...]
     calls: tuple[Call, ...]
     inheritance: tuple[Inheritance, ...]
+    data_flow: tuple[DataFlow, ...] = ()
     parse_errors: tuple[str, ...] = ()
 
 
@@ -91,10 +101,11 @@ class PythonASTExtractor(ast.NodeVisitor):
         self.imports: list[Import] = []
         self.calls: list[Call] = []
         self.inheritance: list[Inheritance] = []
+        self.data_flow: list[DataFlow] = []
 
     def visit_FunctionDef(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
         """Visit function definition."""
-        scope = "::".join(self.scope_stack) if self.scope_stack else self.relative_path
+        scope = self.scope_stack[-1] if self.scope_stack else self.relative_path
         node_id = f"{scope}::{node.name}"
 
         self.nodes.append(
@@ -125,7 +136,7 @@ class PythonASTExtractor(ast.NodeVisitor):
 
     def visit_ClassDef(self, node: ast.ClassDef) -> None:
         """Visit class definition."""
-        scope = "::".join(self.scope_stack) if self.scope_stack else self.relative_path
+        scope = self.scope_stack[-1] if self.scope_stack else self.relative_path
         node_id = f"{scope}::{node.name}"
 
         # Track inheritance
@@ -142,7 +153,11 @@ class PythonASTExtractor(ast.NodeVisitor):
                 name=node.name,
                 start_line=node.lineno,
                 end_line=node.end_lineno or node.lineno,
-                attributes={"num_methods": len([n for n in node.body if isinstance(n, ast.FunctionDef)])},
+                attributes={
+                    "num_methods": len(
+                        [n for n in node.body if isinstance(n, ast.FunctionDef)]
+                    )
+                },
             )
         )
 
@@ -180,7 +195,9 @@ class PythonASTExtractor(ast.NodeVisitor):
 
     def visit_Call(self, node: ast.Call) -> None:
         """Visit function call."""
-        caller_id = "::".join(self.scope_stack) if self.scope_stack else self.relative_path
+        caller_id = (
+            self.scope_stack[-1] if self.scope_stack else self.relative_path
+        )
 
         # Extract callee name
         callee_name = None
@@ -195,6 +212,25 @@ class PythonASTExtractor(ast.NodeVisitor):
             )
 
         self.generic_visit(node)
+
+    def visit_Name(self, node: ast.Name) -> None:
+        """Track variable usage."""
+        scope = self.scope_stack[-1] if self.scope_stack else self.relative_path
+        ctx_type = "Load"
+        if isinstance(node.ctx, ast.Store):
+            ctx_type = "Store"
+        elif isinstance(node.ctx, ast.Del):
+            ctx_type = "Del"
+
+        self.data_flow.append(
+            DataFlow(
+                scope_id=scope,
+                variable_name=node.id,
+                ctx_type=ctx_type,
+                line_no=node.lineno,
+            )
+        )
+        # No generic visit needed for Name as it's a leaf
 
     def visit_If(self, node: ast.If) -> None:
         """Track control flow statements."""
@@ -219,7 +255,7 @@ class PythonASTExtractor(ast.NodeVisitor):
 
     def _add_statement(self, stmt_type: str, node: ast.AST) -> None:
         """Add control flow statement."""
-        scope = "::".join(self.scope_stack) if self.scope_stack else self.relative_path
+        scope = self.scope_stack[-1] if self.scope_stack else self.relative_path
         node_id = f"{scope}::{stmt_type}_{node.lineno}"
 
         self.nodes.append(
@@ -240,6 +276,7 @@ class PythonASTExtractor(ast.NodeVisitor):
             tuple(self.imports),
             tuple(self.calls),
             tuple(self.inheritance),
+            tuple(self.data_flow),
         )
 
 
@@ -278,7 +315,9 @@ class RepoParser:
 
     def run(self, snapshot: Snapshot) -> ParseOutput:
         """Parse all files in snapshot."""
-        files = snapshot.files if hasattr(snapshot, "files") else snapshot.get("files", [])
+        files = (
+            snapshot.files if hasattr(snapshot, "files") else snapshot.get("files", [])
+        )
 
         parsed_modules = []
         parse_issues = {}
@@ -316,7 +355,9 @@ class RepoParser:
         return ParseOutput(modules=tuple(parsed_modules), parse_issues=parse_issues)
 
     @staticmethod
-    def parse_single_file(file_path: str, relative_path: str, content: str) -> ParsedModule:
+    def parse_single_file(
+        file_path: str, relative_path: str, content: str
+    ) -> ParsedModule:
         """Parse a single Python file."""
         try:
             tree = ast.parse(content, filename=file_path)
@@ -329,12 +370,13 @@ class RepoParser:
                 imports=(),
                 calls=(),
                 inheritance=(),
+                data_flow=(),
                 parse_errors=(f"Syntax error: {e}",),
             )
 
         extractor = PythonASTExtractor(file_path, relative_path)
         extractor.visit(tree)
-        nodes, imports, calls, inheritance = extractor.parse()
+        nodes, imports, calls, inheritance, data_flow = extractor.parse()
 
         return ParsedModule(
             file_path=file_path,
@@ -344,7 +386,17 @@ class RepoParser:
             imports=imports,
             calls=calls,
             inheritance=inheritance,
+            data_flow=data_flow,
         )
 
 
-__all__ = ["ASTNode", "Import", "Call", "Inheritance", "ParsedModule", "ParseOutput", "RepoParser"]
+__all__ = [
+    "ASTNode",
+    "Import",
+    "Call",
+    "Inheritance",
+    "DataFlow",
+    "ParsedModule",
+    "ParseOutput",
+    "RepoParser",
+]
