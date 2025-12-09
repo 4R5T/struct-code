@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 from collections import deque
+from collections.abc import Iterator, Sequence
 from pathlib import Path
-from typing import Iterator, Sequence
 
 from struct_rl.graph.builder import GraphBuilder, GraphData, GraphEdge, GraphNode
 from struct_rl.graph.loader import RepoLoader

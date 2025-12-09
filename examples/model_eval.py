@@ -3,12 +3,10 @@
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
 
 from struct_rl.graph import RepoGraph, format_subgraph_text
-from struct_rl.models.model_api import LocalHFCaller, RemoteLLMCaller
-from struct_rl.utils.llm_backend import OpenAIBackend
+from struct_rl.utils.llm import LocalHFCaller, OpenAIBackend, RemoteLLMCaller
 
 REPO_URL = "https://github.com/ulab-uiuc/tiny-scientist.git"
 DEFAULT_QUERY = (
@@ -140,7 +138,7 @@ def main() -> None:
     output = caller.generate(prompt, max_new_tokens=args.max_new_tokens)
     print("=== Model output ===")
     print(output)
-    
+
     # Write human-readable TXT summary (avoid saving full prompt)
     txt_path = args.output.with_suffix(".txt")
     txt_path.parent.mkdir(parents=True, exist_ok=True)
