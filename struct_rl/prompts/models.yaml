@@ -1,9 +1,0 @@
-wl_encoder:
-  num_iterations: 3
-  hidden_dim: 128
-gnn_encoder:
-  hidden_dim: 256
-reward:
-  alpha: 1.0
-  lambda: 0.1
-  mu: 0.2

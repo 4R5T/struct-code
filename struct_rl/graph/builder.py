@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Iterable, Sequence
+from typing import Any
 
-from struct_rl.graph.parser import ParseOutput, ParsedModule
-
+from struct_rl.graph.parser import ParsedModule, ParseOutput
 
 # ============================================================================
 # Graph Data Structures
@@ -324,8 +324,11 @@ class GraphBuilder:
         for module in modules:
             for inheritance in module.inheritance:
                 # Resolve parent class ID
-                if inheritance.parent_class_name in class_map:
-                    child_id = inheritance.child_class_name
+                if (
+                    inheritance.parent_class_name in class_map
+                    and inheritance.child_class_name in class_map
+                ):
+                    child_id = class_map[inheritance.child_class_name]
                     parent_id = class_map[inheritance.parent_class_name]
 
                     edge = GraphEdge(

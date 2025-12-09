@@ -1,9 +1,0 @@
-backend:
-  name: dummy
-  temperature: 0.1
-  top_p: 0.9
-decoding:
-  max_attempts: 3
-  constraints:
-    - keep_imports
-    - preserve_signatures

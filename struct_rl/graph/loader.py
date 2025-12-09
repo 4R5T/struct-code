@@ -5,11 +5,14 @@ from __future__ import annotations
 import fnmatch
 import shutil
 import tempfile
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable, Iterator, Sequence
 
-import git
+try:
+    import git
+except ImportError:
+    git = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -91,6 +94,11 @@ class RepoLoader:
         cleanup: bool = True,
     ) -> Snapshot:
         """Clone Git repo and load files."""
+        if git is None:
+            raise RuntimeError(
+                "gitpython is not installed. Install it to use run_from_git."
+            )
+
         clone_dir = Path(tempfile.mkdtemp(prefix="repo_clone_"))
 
         try:

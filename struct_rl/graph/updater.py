@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from struct_rl.graph.builder import GraphData, GraphBuilder
+from struct_rl.graph.builder import GraphBuilder, GraphData
 from struct_rl.graph.parser import ParsedModule
 
 
