@@ -1,9 +1,0 @@
-clustering:
-  method: kmeans
-  k: 32
-ann:
-  enabled: false
-  metric: cosine
-sampling:
-  strategy: uniform
-  max_candidates: 5
