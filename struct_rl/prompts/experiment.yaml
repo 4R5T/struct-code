@@ -56,11 +56,6 @@ generation_augmented: |
   ```python
   {code_C}
   ```
-
-  Target Graph Context:
-  ```text
-  {graph_B}
-  ```
   
   Please implement `{name_B}`.
   Return only the Python code for `{name_B}`. Wrap it in ```python``` block.
