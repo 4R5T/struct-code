@@ -138,7 +138,6 @@ def main() -> None:
     output = caller.generate(prompt, max_new_tokens=args.max_new_tokens)
     print("=== Model output ===")
     print(output)
-
     # Write human-readable TXT summary (avoid saving full prompt)
     txt_path = args.output.with_suffix(".txt")
     txt_path.parent.mkdir(parents=True, exist_ok=True)
