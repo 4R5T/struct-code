@@ -1,5 +1,6 @@
 import json
 import logging
+import textwrap
 from pathlib import Path
 from typing import Any
 
@@ -122,7 +123,7 @@ class ExperimentRunner:
             return file_id, owners, name
 
         def _extract_code(node_id: str) -> str:
-            """Slice source using node span; return empty string on failure."""
+            """Slice source using node span; normalize indentation."""
             func_node = func_nodes.get(node_id)
             if not func_node:
                 return ""
@@ -131,7 +132,9 @@ class ExperimentRunner:
             if not mod:
                 return ""
             lines = mod.content.splitlines()
-            return "\n".join(lines[func_node.start_line - 1 : func_node.end_line])
+            raw_code = "\n".join(lines[func_node.start_line - 1 : func_node.end_line])
+            # Remove leading whitespace from class methods to make code parseable
+            return textwrap.dedent(raw_code)
 
         def _func_payload(node_id: str) -> dict[str, Any] | None:
             func_node = func_nodes.get(node_id)
