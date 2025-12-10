@@ -50,7 +50,20 @@ class Scorer:
                 extractor = PythonASTExtractor(file_path=name, relative_path=name)
                 extractor.visit(tree)
                 return {call.callee_name for call in extractor.calls}
-            except Exception:
+            except IndentationError:
+                # Defensive: try dedenting if code has indentation
+                try:
+                    import textwrap
+                    dedented = textwrap.dedent(code)
+                    tree = ast.parse(dedented)
+                    extractor = PythonASTExtractor(file_path=name, relative_path=name)
+                    extractor.visit(tree)
+                    return {call.callee_name for call in extractor.calls}
+                except Exception as e:
+                    logger.warning(f"Failed to extract callees from {name} (after dedent): {e}")
+                    return set()
+            except Exception as e:
+                logger.warning(f"Failed to extract callees from {name}: {e}")
                 return set()
 
         gen_callees = get_callees(gen, "generated.py")
@@ -77,9 +90,14 @@ class Scorer:
         """
         def extract_features(code: str, name: str) -> dict[str, set[Any]]:
             try:
+                # Normalize indentation to handle code extracted from class methods
+                import textwrap
+                normalized_code = textwrap.dedent(code)
+
                 # Use RepoParser logic to get full ParsedModule
-                parsed = RepoParser.parse_single_file(name, name, code)
+                parsed = RepoParser.parse_single_file(name, name, normalized_code)
                 if parsed.parse_errors:
+                    logger.debug(f"Parse errors in {name}: {parsed.parse_errors}")
                     return {}
 
                 # 1. Data Flow: (scope_suffix, var_name, ctx)
@@ -116,7 +134,8 @@ class Scorer:
                     "imports": imports,
                     "calls": calls
                 }
-            except Exception:
+            except Exception as e:
+                logger.warning(f"Failed to extract features from {name}: {e}")
                 return {}
 
         feats_gen = extract_features(gen, "generated.py")
