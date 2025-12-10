@@ -32,17 +32,21 @@ for repo in "${REPOS[@]}"; do
     # Extract repo name (e.g., django)
     NAME=$(basename "$repo" .git)
     
+    # Construct model-specific output directory
+    REPO_OUTPUT_DIR="experiment_output/$MODEL/$NAME"
+
     echo ""
-    echo ">>> [Running] $NAME ($repo)"
+    echo ">>> [Running] $NAME ($repo) with model $MODEL"
+    echo ">>> Output will be saved to: $REPO_OUTPUT_DIR"
     
-    python3 "$PYTHON_SCRIPT" \
+    poetry run python "$PYTHON_SCRIPT" \
         --repo-url "$repo" \
-        --output-dir "experiment_output/$NAME" \
+        --output-dir "$REPO_OUTPUT_DIR" \
         --provider "$PROVIDER" \
         --model "$MODEL" \
         --limit "$LIMIT"
         
-    echo ">>> [Finished] $NAME. Results saved to experiment_output/$NAME/results.json"
+    echo ">>> [Finished] $NAME. Results saved to $REPO_OUTPUT_DIR/results.json"
 done
 
 echo ""

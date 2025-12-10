@@ -15,6 +15,7 @@ logger = logging.getLogger(__name__)
 # Base Protocol
 # ============================================================================
 
+
 class LLMCaller(ABC):
     """Abstract base class for LLM interactions."""
 
@@ -27,6 +28,7 @@ class LLMCaller(ABC):
 # ============================================================================
 # Remote Caller (OpenAI, Anthropic, Gemini, xAI)
 # ============================================================================
+
 
 class RemoteCaller(LLMCaller):
     """Unified caller for remote APIs."""
@@ -53,7 +55,9 @@ class RemoteCaller(LLMCaller):
         self._client = None
 
         if self.provider not in self.PROVIDERS:
-            raise ValueError(f"Unsupported provider: {self.provider}. Supported: {list(self.PROVIDERS.keys())}")
+            raise ValueError(
+                f"Unsupported provider: {self.provider}. Supported: {list(self.PROVIDERS.keys())}"
+            )
 
     def _get_api_key(self, env_var: str) -> str:
         key = self.api_key or os.getenv(env_var)
@@ -87,7 +91,9 @@ class RemoteCaller(LLMCaller):
             try:
                 from anthropic import Anthropic
             except ImportError:
-                raise ImportError("Please install 'anthropic' package: pip install anthropic")
+                raise ImportError(
+                    "Please install 'anthropic' package: pip install anthropic"
+                )
 
             api_key = self._get_api_key("ANTHROPIC_API_KEY")
             self._client = Anthropic(api_key=api_key)
@@ -96,7 +102,9 @@ class RemoteCaller(LLMCaller):
             try:
                 import google.generativeai as genai
             except ImportError:
-                raise ImportError("Please install 'google-generativeai' package: pip install google-generativeai")
+                raise ImportError(
+                    "Please install 'google-generativeai' package: pip install google-generativeai"
+                )
 
             api_key = self._get_api_key("GEMINI_API_KEY")
             genai.configure(api_key=api_key)
@@ -120,19 +128,20 @@ class RemoteCaller(LLMCaller):
                     model=self.model_name,
                     max_tokens=kwargs.get("max_tokens", 4096),
                     temperature=temperature,
-                    messages=[{"role": "user", "content": prompt}]
+                    messages=[{"role": "user", "content": prompt}],
                 )
                 return response.content[0].text
 
             elif self.provider == "gemini":
                 response = self._client.generate_content(
-                    prompt,
-                    generation_config={"temperature": temperature}
+                    prompt, generation_config={"temperature": temperature}
                 )
                 return response.text
 
         except Exception as e:
-            logger.error(f"Generation failed with {self.provider}/{self.model_name}: {e}")
+            logger.error(
+                f"Generation failed with {self.provider}/{self.model_name}: {e}"
+            )
             raise e
         return ""
 
@@ -141,6 +150,7 @@ class RemoteCaller(LLMCaller):
 # Local Caller (Unsloth)
 # ============================================================================
 
+
 class LocalUnslothCaller(LLMCaller):
     """Local inference using Unsloth (FastLanguageModel)."""
 
@@ -148,7 +158,7 @@ class LocalUnslothCaller(LLMCaller):
     MODEL_ALIASES = {
         "qwen-coder-7b": "unsloth/Qwen2.5-Coder-7B-Instruct",
         "qwen-coder-3b": "unsloth/Qwen2.5-Coder-3B-Instruct",
-        "llama-coder-8b": "unsloth/Llama-3.1-8B-Instruct", # Good generalist, usable for code
+        "llama-coder-8b": "unsloth/Llama-3.1-8B-Instruct",  # Good generalist, usable for code
         "deepseek-coder-7b": "unsloth/DeepSeek-Coder-V2-Lite-Instruct",
     }
 
@@ -173,15 +183,17 @@ class LocalUnslothCaller(LLMCaller):
         except ImportError:
             raise ImportError(
                 "Unsloth is not installed. Please install it with GPU support: "
-                "pip install \"unsloth[colab-new] @ git+https://github.com/unslothai/unsloth.git\""
+                'pip install "unsloth[colab-new] @ git+https://github.com/unslothai/unsloth.git"'
             )
 
-        logger.info(f"Loading local model: {self.model_name} (4bit={self.load_in_4bit})...")
+        logger.info(
+            f"Loading local model: {self.model_name} (4bit={self.load_in_4bit})..."
+        )
 
         self.model, self.tokenizer = FastLanguageModel.from_pretrained(
             model_name=self.model_name,
             max_seq_length=self.max_seq_length,
-            dtype=None, # Auto detection
+            dtype=None,  # Auto detection
             load_in_4bit=self.load_in_4bit,
         )
         FastLanguageModel.for_inference(self.model)
@@ -212,7 +224,7 @@ class LocalUnslothCaller(LLMCaller):
         )
 
         # Decode only new tokens
-        generated_ids = outputs[0][inputs.shape[-1]:]
+        generated_ids = outputs[0][inputs.shape[-1] :]
         return self.tokenizer.decode(generated_ids, skip_special_tokens=True)
 
 
@@ -220,14 +232,11 @@ class LocalUnslothCaller(LLMCaller):
 # Experiment Client
 # ============================================================================
 
+
 class ExperimentLLMClient:
     """Client for running experiments with LLM generation."""
 
-    def __init__(
-        self,
-        prompt_path: str | None = None,
-        caller: LLMCaller | None = None
-    ):
+    def __init__(self, prompt_path: str | None = None, caller: LLMCaller | None = None):
         if prompt_path is None:
             base_dir = Path(__file__).parent.parent
             prompt_path = str(base_dir / "prompts" / "experiment.yaml")
@@ -245,7 +254,9 @@ class ExperimentLLMClient:
 
     def generate_function(self, prompt_key: str, context: dict[str, str]) -> str:
         if prompt_key not in self.prompts:
-            raise ValueError(f"Prompt key '{prompt_key}' not found in {self.prompt_path}")
+            raise ValueError(
+                f"Prompt key '{prompt_key}' not found in {self.prompt_path}"
+            )
 
         template = self.prompts[prompt_key]
         prompt = template.format(**context)
