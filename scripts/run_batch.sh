@@ -39,7 +39,7 @@ for repo in "${REPOS[@]}"; do
     echo ">>> [Running] $NAME ($repo) with model $MODEL"
     echo ">>> Output will be saved to: $REPO_OUTPUT_DIR"
     
-    poetry run python "$PYTHON_SCRIPT" \
+    python3 "$PYTHON_SCRIPT" \
         --repo-url "$repo" \
         --output-dir "$REPO_OUTPUT_DIR" \
         --provider "$PROVIDER" \
