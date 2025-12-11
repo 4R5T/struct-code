@@ -3,7 +3,7 @@ import difflib
 import logging
 from typing import Any
 
-from struct_rl.graph.parser import PythonASTExtractor, RepoParser
+from struct_code.graph.parser import PythonASTExtractor, RepoParser
 
 logger = logging.getLogger(__name__)
 

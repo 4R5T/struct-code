@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from struct_rl.graph.loader import FileRecord, RepoLoader
+from struct_code.graph.loader import FileRecord, RepoLoader
 
 
 @pytest.mark.parametrize(

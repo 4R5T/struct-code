@@ -6,10 +6,10 @@ from collections import deque
 from collections.abc import Iterator, Sequence
 from pathlib import Path
 
-from struct_rl.graph.builder import GraphBuilder, GraphData, GraphEdge, GraphNode
-from struct_rl.graph.loader import RepoLoader
-from struct_rl.graph.parser import ParsedModule, RepoParser
-from struct_rl.graph.updater import GraphDelta, GraphUpdater
+from struct_code.graph.builder import GraphBuilder, GraphData, GraphEdge, GraphNode
+from struct_code.graph.loader import RepoLoader
+from struct_code.graph.parser import ParsedModule, RepoParser
+from struct_code.graph.updater import GraphDelta, GraphUpdater
 
 
 class RepoGraph:

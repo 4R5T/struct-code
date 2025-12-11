@@ -1,12 +1,12 @@
 [tool.poetry]
-name = "struct-rl"
+name = "struct-code"
 version = "0.0.1"
 description = "A template for python-based research project"
 authors = ["Fenghai Li <maxmeetsli@gmail.com>"]
 license = "MIT License"
 readme = "README.md"
 packages = [
-    { include = "struct_rl" }
+    { include = "struct_code" }
 ]
 
 [tool.poetry.dependencies]
@@ -53,14 +53,14 @@ disallow_incomplete_defs = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = "test_*.py"
-addopts = "-v --cov=struct_rl --cov-report=term-missing"
+addopts = "-v --cov=struct_code --cov-report=term-missing"
 markers = [
     "slow: marks tests as slow",
     "integration: marks tests as integration tests",
 ]
 
 [tool.coverage.run]
-source = ["struct_rl"]
+source = ["struct_code"]
 omit = ["tests/*", "**/__init__.py"]
 
 [tool.coverage.report]
@@ -114,7 +114,7 @@ tag_format = "v$version"
 bump_message = "bump: version $current_version → $new_version"
 version_files = [
     "pyproject.toml:version",
-    "src/struct_rl/__init__.py:__version__"
+    "src/struct_code/__init__.py:__version__"
 ]
 
 [[tool.poetry.source]]

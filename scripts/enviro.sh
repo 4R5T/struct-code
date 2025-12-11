@@ -27,5 +27,5 @@ pip install google-generativeai
 pip install pyyaml
 
 # --- Evaluation (Optional) ---
-# struct-rl uses internal AST-based scoring, but these are good to have
+# struct-code uses internal AST-based scoring, but these are good to have
 pip install sacrebleu bert_score
