@@ -4,13 +4,13 @@ import textwrap
 from pathlib import Path
 from typing import Any
 
-from struct_rl.graph.builder import GraphBuilder, GraphData
-from struct_rl.graph.graph import RepoGraph, format_subgraph_text
-from struct_rl.graph.loader import RepoLoader
-from struct_rl.graph.parser import ParseOutput, RepoParser
-from struct_rl.models.similarity import SimilarityScorer
-from struct_rl.utils.llm import ExperimentLLMClient, LocalUnslothCaller, RemoteCaller
-from struct_rl.utils.score import Scorer
+from struct_code.graph.builder import GraphBuilder, GraphData
+from struct_code.graph.graph import RepoGraph, format_subgraph_text
+from struct_code.graph.loader import RepoLoader
+from struct_code.graph.parser import ParseOutput, RepoParser
+from struct_code.models.similarity import SimilarityScorer
+from struct_code.utils.llm import ExperimentLLMClient, LocalUnslothCaller, RemoteCaller
+from struct_code.utils.score import Scorer
 
 logger = logging.getLogger(__name__)
 

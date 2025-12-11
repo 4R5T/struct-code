@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from struct_rl.graph.parser import ParsedModule, ParseOutput
+from struct_code.graph.parser import ParsedModule, ParseOutput
 
 # ============================================================================
 # Graph Data Structures

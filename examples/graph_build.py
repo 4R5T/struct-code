@@ -2,7 +2,7 @@
 
 import json
 
-from struct_rl.graph import RepoGraph
+from struct_code.graph import RepoGraph
 
 REPO_URL = "https://github.com/ulab-uiuc/tiny-scientist.git"
 

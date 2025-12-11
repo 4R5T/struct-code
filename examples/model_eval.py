@@ -5,8 +5,8 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from struct_rl.graph import RepoGraph, format_subgraph_text
-from struct_rl.utils.llm import LocalHFCaller, OpenAIBackend, RemoteLLMCaller
+from struct_code.graph import RepoGraph, format_subgraph_text
+from struct_code.utils.llm import LocalHFCaller, OpenAIBackend, RemoteLLMCaller
 
 REPO_URL = "https://github.com/ulab-uiuc/tiny-scientist.git"
 DEFAULT_QUERY = (

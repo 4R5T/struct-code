@@ -6,7 +6,7 @@ import ast
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from struct_rl.graph.loader import FileRecord, Snapshot
+from struct_code.graph.loader import FileRecord, Snapshot
 
 
 @dataclass(frozen=True)
