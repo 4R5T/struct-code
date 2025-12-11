@@ -1,61 +1,60 @@
 
 generation_simple: |
   You are an expert Python developer.
-  Your task is to implement a missing function `{name_B}` based on its context.
+  Your task is to implement the Target Function `{name_target}` based on its context.
   
-  It is called by function `{name_A}`:
+  Context: Caller ({name_caller}):
   ```python
-  {code_A}
+  {code_caller}
   ```
   
-  And it calls function `{name_C}`:
+  Context: Callee ({name_callee}):
   ```python
-  {code_C}
+  {code_callee}
   ```
   
-  Please implement `{name_B}`. 
-  Ensure it handles the inputs from A and matches the expected usage of C.
-  Return only the Python code for `{name_B}`. Wrap it in ```python``` block.
+  Please implement `{name_target}`. 
+  Ensure it handles the inputs from the Caller and matches the expected usage of the Callee.
+  Return only the Python code for `{name_target}`. Wrap it in ```python``` block.
 
 generation_augmented: |
   You are an expert Python developer.
-  Your task is to implement a missing function `{name_B}` based on its context and a similar example.
+  Your task is to implement the Target Function `{name_target}`.
   
-  Here is a similar usage pattern found in the codebase:
+  ### Reference Example
+  Here is a structurally similar pattern found in the codebase (Peer Chain). Observe how the Peer Target connects the Caller and Callee.
   
-  Example Caller ({name_A_prime}):
+  Peer Caller ({name_peer_caller}):
   ```python
-  {code_A_prime}
+  {code_peer_caller}
   ```
   
-  Example Implementation ({name_B_prime}):
+  Peer Target Implementation ({name_peer_target}):
   ```python
-  {code_B_prime}
+  {code_peer_target}
   ```
   
-  Example Callee ({name_C_prime}):
+  Peer Callee ({name_peer_callee}):
   ```python
-  {code_C_prime}
-  ```
+  {code_peer_callee}
 
-  Example Graph Context:
-  ```text
-  {graph_B_prime}
   ```
   
   ---
+
+  ### Your Task
+  Implement the Target Function `{name_target}` for the following context, using the Reference Example as a structural guide.
   
-  Now, implement `{name_B}` for the target context:
-  
-  Target Caller ({name_A}):
+  Context: Caller ({name_caller}):
   ```python
-  {code_A}
+  {code_caller}
   ```
   
-  Target Callee ({name_C}):
+  Context: Callee ({name_callee}):
   ```python
-  {code_C}
+  {code_callee}
   ```
   
-  Please implement `{name_B}`.
-  Return only the Python code for `{name_B}`. Wrap it in ```python``` block.
+  ### Instruction
+  Write the Python code for `{name_target}`. 
+  Do not include explanations. Only return the code wrapped in ```python``` block.
