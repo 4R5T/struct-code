@@ -37,10 +37,11 @@ generation_augmented: |
   Peer Callee ({name_peer_callee}):
   ```python
   {code_peer_callee}
+
   ```
   
   ---
-  
+
   ### Your Task
   Implement the Target Function `{name_target}` for the following context, using the Reference Example as a structural guide.
   
