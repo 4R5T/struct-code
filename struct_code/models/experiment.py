@@ -316,27 +316,33 @@ class ExperimentRunner:
                 A, B, C = ch1
                 A2, B2, C2 = best_match
 
-                payload_A = _func_payload(A)
-                payload_B = _func_payload(B)
-                payload_C = _func_payload(C)
+                # Prepare payloads with new terminology
+                payload_caller = _func_payload(A)
+                payload_target = _func_payload(B)
+                payload_callee = _func_payload(C)
+                
+                payload_peer_caller = _func_payload(A2)
+                payload_peer_target = _func_payload(B2)
+                payload_peer_callee = _func_payload(C2)
 
-                payload_A2 = _func_payload(A2)
-                payload_B2 = _func_payload(B2)
-                payload_C2 = _func_payload(C2)
-
-                if not all([payload_A, payload_B, payload_C, payload_A2, payload_B2, payload_C2]):
+                if not all([payload_caller, payload_target, payload_callee, 
+                           payload_peer_caller, payload_peer_target, payload_peer_callee]):
                     continue
-                if len(payload_B["code"].splitlines()) <= 2:
+                if len(payload_target["code"].splitlines()) <= 2:
                     continue
-                if len(payload_B2["code"].splitlines()) <= 2:
+                if len(payload_peer_target["code"].splitlines()) <= 2:
                     continue
 
                 candidates.append(
                     {
-                        "A": payload_A,
-                        "B": payload_B,
-                        "C": payload_C,
-                        "peer": {"A": payload_A2, "B": payload_B2, "C": payload_C2},
+                        "caller": payload_caller,
+                        "target": payload_target,
+                        "callee": payload_callee,
+                        "peer": {
+                            "caller": payload_peer_caller, 
+                            "target": payload_peer_target, 
+                            "callee": payload_peer_callee
+                        },
                         "class_pair": {"primary": c1, "peer": c2},
                         "similarity": score, # Class similarity
                         "chain_similarity": best_score
@@ -351,6 +357,109 @@ class ExperimentRunner:
         repo_graph: RepoGraph,
         limit: int = 5,
     ) -> list[dict[str, Any]]:
+        # Logic from run_experiment.py
+        results = []
+        subset = sorted(
+            candidates,
+            key=lambda x: x.get("similarity", 0.0),
+            reverse=True,
+        )[:limit]  # top-N similar pairs
+
+        for idx, item in enumerate(subset):
+            peer = item.get("peer")
+            # Build context with new key names matching experiment.yaml
+            context_simple = {
+                "name_target": item["target"]["name"],
+                "name_caller": item["caller"]["name"],
+                "name_callee": item["callee"]["name"],
+                "code_caller": item["caller"]["code"],
+                "code_callee": item["callee"]["code"],
+            }
+
+            # Extract small graph contexts (unused in current prompt but kept for logic)
+            graph_context_target = ""
+            graph_context_peer_target = ""
+            try:
+                subgraph_target = repo_graph.extract_subgraph(
+                    item["target"]["id"],
+                    max_depth=2,
+                    relation_whitelist=("calls", "imports"),
+                    node_types=("file", "function"),
+                )
+                graph_context_target = format_subgraph_text(subgraph_target)
+                if peer:
+                    subgraph_peer_target = repo_graph.extract_subgraph(
+                        peer["target"]["id"],
+                        max_depth=2,
+                        relation_whitelist=("calls", "imports"),
+                        node_types=("file", "function"),
+                    )
+                    graph_context_peer_target = format_subgraph_text(subgraph_peer_target)
+            except Exception as e:
+                logger.warning(f"Failed to build graph context: {e}")
+
+            # Simple Generation
+            try:
+                gen_simple = self.client.generate_function(
+                    "generation_simple", context_simple
+                )
+                score_simple = (
+                    self.scorer.score(
+                        gen_simple,
+                        item["target"]["code"],
+                        {"target_name": item["target"]["name"]},
+                    )
+                    if gen_simple
+                    else {"error": "Empty"}
+                )
+            except Exception as e:
+                score_simple = {"error": str(e)}
+                gen_simple = ""
+
+            # Augmented Generation
+            try:
+                if peer:
+                    context_aug = {
+                        **context_simple,
+                        "name_peer_caller": peer["caller"]["name"],
+                        "code_peer_caller": peer["caller"]["code"],
+                        "name_peer_target": peer["target"]["name"],
+                        "code_peer_target": peer["target"]["code"],
+                        "name_peer_callee": peer["callee"]["name"],
+                        "code_peer_callee": peer["callee"]["code"],
+                        # "graph_target": graph_context_target,
+                        # "graph_peer_target": graph_context_peer_target,
+                    }
+                    gen_aug = self.client.generate_function(
+                        "generation_augmented", context_aug
+                    )
+                    score_aug = (
+                        self.scorer.score(
+                            gen_aug,
+                            item["target"]["code"],
+                            {"target_name": item["target"]["name"]},
+                        )
+                        if gen_aug
+                        else {"error": "Empty"}
+                    )
+                else:
+                    gen_aug = ""
+                    score_aug = {"skipped": "No peer chain"}
+            except Exception as e:
+                score_aug = {"error": str(e)}
+                gen_aug = ""
+
+            results.append(
+                {
+                    "id": idx,
+                    "target": item["target"]["name"],
+                    "simple": {"code": gen_simple, "score": score_simple},
+                    "augmented": {"code": gen_aug, "score": score_aug},
+                }
+            )
+
+        return results
+
         # Logic from run_experiment.py
         results = []
         subset = sorted(
